@@ -1,0 +1,69 @@
++ uname -sm
+Linux aarch64
++ g++ --version
+g++ (GCC) 14.4.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ uname -s
++ [ Linux = Darwin ]
++ getconf LEVEL1_DCACHE_LINESIZE
+64
++ g++ -std=c++20 -O3 -Wall -Wextra -pthread false_sharing.cpp -o build/false_sharing
++ taskset -c 0,1 ./build/false_sharing adjacent 2
+adjacent: threads=2 iterations=100000000 offsets: 0 8
+  run 1:    741.4 ms, cpu begin->end: 0->0 1->1
+  run 2:    741.4 ms, cpu begin->end: 0->0 1->1
+  run 3:    748.6 ms, cpu begin->end: 0->0 1->1
+  run 4:    749.8 ms, cpu begin->end: 0->0 1->1
+  run 5:    749.2 ms, cpu begin->end: 0->0 1->1
+  median 748.6 ms | min 741.4 ms
++ taskset -c 0,1 ./build/false_sharing padded64 2
+padded64: threads=2 iterations=100000000 offsets: 0 64
+  run 1:    209.9 ms, cpu begin->end: 0->0 1->1
+  run 2:    210.4 ms, cpu begin->end: 0->0 1->1
+  run 3:    197.8 ms, cpu begin->end: 0->0 1->1
+  run 4:    200.0 ms, cpu begin->end: 0->0 1->1
+  run 5:    200.3 ms, cpu begin->end: 0->0 1->1
+  median 200.3 ms | min 197.8 ms
++ taskset -c 0,1 ./build/false_sharing padded128 2
+padded128: threads=2 iterations=100000000 offsets: 0 128
+  run 1:    199.1 ms, cpu begin->end: 0->0 1->1
+  run 2:    204.2 ms, cpu begin->end: 0->0 1->1
+  run 3:    198.6 ms, cpu begin->end: 0->0 1->1
+  run 4:    202.3 ms, cpu begin->end: 0->0 1->1
+  run 5:    201.4 ms, cpu begin->end: 0->0 1->1
+  median 201.4 ms | min 198.6 ms
++ taskset -c 0-3 ./build/false_sharing adjacent 1
+adjacent: threads=1 iterations=100000000 offsets: 0
+  run 1:    203.2 ms, cpu begin->end: 0->0
+  run 2:    209.2 ms, cpu begin->end: 0->0
+  run 3:    199.9 ms, cpu begin->end: 0->0
+  run 4:    199.7 ms, cpu begin->end: 0->0
+  run 5:    201.3 ms, cpu begin->end: 0->0
+  median 201.3 ms | min 199.7 ms
++ taskset -c 0-3 ./build/false_sharing adjacent 4
+adjacent: threads=4 iterations=100000000 offsets: 0 8 16 24
+  run 1:   2651.3 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 2:   2624.6 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 3:   2535.2 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 4:   2635.8 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 5:   2623.6 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  median 2624.6 ms | min 2535.2 ms
++ taskset -c 0-3 ./build/false_sharing padded64 1
+padded64: threads=1 iterations=100000000 offsets: 0
+  run 1:    193.5 ms, cpu begin->end: 0->0
+  run 2:    201.3 ms, cpu begin->end: 0->0
+  run 3:    208.8 ms, cpu begin->end: 0->0
+  run 4:    195.1 ms, cpu begin->end: 0->0
+  run 5:    197.0 ms, cpu begin->end: 0->0
+  median 197.0 ms | min 193.5 ms
++ taskset -c 0-3 ./build/false_sharing padded64 4
+padded64: threads=4 iterations=100000000 offsets: 0 64 128 192
+  run 1:    199.7 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 2:    206.7 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 3:    215.0 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 4:    201.6 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  run 5:    208.2 ms, cpu begin->end: 0->0 1->1 2->2 3->3
+  median 206.7 ms | min 199.7 ms

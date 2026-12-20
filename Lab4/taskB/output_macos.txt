@@ -1,0 +1,68 @@
++ uname -sm
+Darwin arm64
++ clang++ --version
+Apple clang version 21.0.0 (clang-2100.3.34.2)
+Target: arm64-apple-darwin27.0.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+++ uname -s
++ '[' Darwin = Darwin ']'
++ sysctl hw.cachelinesize
+hw.cachelinesize: 128
++ clang++ -std=c++20 -O3 -Wall -Wextra -pthread false_sharing.cpp -o build/false_sharing
++ ./build/false_sharing adjacent 2
+adjacent: threads=2 iterations=100000000 offsets: 0 8
+  run 1:    852.7 ms, cpu begin->end: 9->10 4->6
+  run 2:    775.6 ms, cpu begin->end: 6->8 11->11
+  run 3:    789.9 ms, cpu begin->end: 11->7 9->9
+  run 4:    802.9 ms, cpu begin->end: 7->11 6->6
+  run 5:    790.1 ms, cpu begin->end: 11->6 9->10
+  median 790.1 ms | min 775.6 ms
++ ./build/false_sharing padded64 2
+padded64: threads=2 iterations=100000000 offsets: 0 64
+  run 1:    208.4 ms, cpu begin->end: 6->7 7->8
+  run 2:    205.6 ms, cpu begin->end: 6->8 11->6
+  run 3:    199.8 ms, cpu begin->end: 6->11 11->7
+  run 4:    197.0 ms, cpu begin->end: 9->8 6->9
+  run 5:    201.5 ms, cpu begin->end: 11->6 8->9
+  median 201.5 ms | min 197.0 ms
++ ./build/false_sharing padded128 2
+padded128: threads=2 iterations=100000000 offsets: 0 128
+  run 1:    197.6 ms, cpu begin->end: 2->11 3->10
+  run 2:    196.3 ms, cpu begin->end: 8->7 10->8
+  run 3:    197.4 ms, cpu begin->end: 11->9 9->6
+  run 4:    197.1 ms, cpu begin->end: 9->9 5->10
+  run 5:    196.1 ms, cpu begin->end: 9->9 10->10
+  median 197.1 ms | min 196.1 ms
++ ./build/false_sharing adjacent 1
+adjacent: threads=1 iterations=100000000 offsets: 0
+  run 1:    193.8 ms, cpu begin->end: 11->10
+  run 2:    196.4 ms, cpu begin->end: 11->10
+  run 3:    192.7 ms, cpu begin->end: 7->7
+  run 4:    193.3 ms, cpu begin->end: 8->10
+  run 5:    195.0 ms, cpu begin->end: 6->10
+  median 193.8 ms | min 192.7 ms
++ ./build/false_sharing adjacent 4
+adjacent: threads=4 iterations=100000000 offsets: 0 8 16 24
+  run 1:   2758.8 ms, cpu begin->end: 6->11 7->7 8->11 9->9
+  run 2:   2786.1 ms, cpu begin->end: 11->6 7->11 10->8 3->7
+  run 3:   3265.5 ms, cpu begin->end: 6->5 7->9 8->8 11->10
+  run 4:   2973.3 ms, cpu begin->end: 7->9 10->10 1->7 2->8
+  run 5:   2794.5 ms, cpu begin->end: 9->11 7->11 8->9 11->6
+  median 2794.5 ms | min 2758.8 ms
++ ./build/false_sharing padded64 1
+padded64: threads=1 iterations=100000000 offsets: 0
+  run 1:    192.9 ms, cpu begin->end: 11->6
+  run 2:    195.7 ms, cpu begin->end: 11->10
+  run 3:    193.4 ms, cpu begin->end: 6->10
+  run 4:    197.4 ms, cpu begin->end: 11->7
+  run 5:    200.5 ms, cpu begin->end: 6->11
+  median 195.7 ms | min 192.9 ms
++ ./build/false_sharing padded64 4
+padded64: threads=4 iterations=100000000 offsets: 0 64 128 192
+  run 1:    235.1 ms, cpu begin->end: 8->9 9->11 10->8 4->9
+  run 2:    250.0 ms, cpu begin->end: 9->11 10->6 0->8 2->9
+  run 3:    225.8 ms, cpu begin->end: 10->8 6->6 2->6 11->9
+  run 4:    246.5 ms, cpu begin->end: 9->6 6->11 1->7 11->9
+  run 5:    242.0 ms, cpu begin->end: 6->6 9->10 0->9 1->7
+  median 242.0 ms | min 225.8 ms

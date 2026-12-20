@@ -1,0 +1,66 @@
++ uname -sm
+Linux aarch64
++ g++ --version
+g++ (GCC) 14.4.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ g++ -std=c++20 -O3 -Wall -Wextra packing.cpp -o build/packing
+packing.cpp: In function 'int main()':
+packing.cpp:44:18: warning: taking address of packed member of 'MixedPacked' may result in an unaligned pointer value [-Waddress-of-packed-member]
+   44 |     int* b_ptr = &packed.b;
+      |                  ^~~~~~~~~
++ ./build/packing
+Mixed          sizeof=32 alignof=8 offsets: a=0 b=4 c=8 d=16 e=24
+MixedPacked    sizeof=16 alignof=1 offsets: a=0 b=1 c=5 d=6 e=14
+MixedReordered sizeof=16 alignof=8 offsets: a=14 b=8 c=15 d=0 e=12
+sum of field sizes = 16
+address of packed.b % alignof(int) = 1
+*b_ptr = 42
++ g++ -std=c++20 -O3 -Wall -Wextra -w -fsanitize=alignment packing.cpp -o build/packing_ubsan
++ ./build/packing_ubsan
+Mixed          sizeof=32 alignof=8 offsets: a=0 b=4 c=8 d=16 e=24
+MixedPacked    sizeof=16 alignof=1 offsets: a=0 b=1 c=5 d=6 e=14
+MixedReordered sizeof=16 alignof=8 offsets: a=14 b=8 c=15 d=0 e=12
+sum of field sizes = 16
+address of packed.b % alignof(int) = 1
+*b_ptr = 42
++ cat build/ubsan.log
+packing.cpp:47:16: runtime error: load of misaligned address 0xffffe2a3bf51 for type 'int', which requires 4 byte alignment
+0xffffe2a3bf51: note: pointer points here
+ 00 00 00  61 2a 00 00 00 63 00 00  00 00 00 00 0c 40 07 00  00 00 00 00 00 00 00 00  34 07 40 00 00
+              ^ 
++ g++ -std=c++20 -O3 -Wall -Wextra -fopt-info-vec aos_soa.cpp -o build/aos_soa
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:401:25: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+aos_soa.cpp:24:16: optimized: basic block part vectorized using 8 byte vectors
+aos_soa.cpp:34:31: optimized: loop vectorized using 16 byte vectors
+aos_soa.cpp:34:31: optimized: loop vectorized using 8 byte vectors
+/usr/local/include/c++/14.4.0/bits/stl_vector.h:102:4: optimized: basic block part vectorized using 16 byte vectors
+aos_soa.cpp:71:16: optimized: basic block part vectorized using 8 byte vectors
++ g++ -std=c++20 -O3 -Wall -Wextra -fno-tree-vectorize -fno-tree-slp-vectorize aos_soa.cpp -o build/aos_soa_scalar
++ ./build/aos_soa 10000000 5
+particles=10000000, AoS=280 MB, SoA hot arrays=240 MB
+AoS runs, ms: 6.77 6.59 6.71 6.93 6.86 | median 6.77 | min 6.59
+SoA runs, ms: 3.29 3.30 3.31 3.41 3.29 | median 3.30 | min 3.29
+speedup SoA vs AoS (median) = 2.05
+AoS and SoA results are identical
++ ./build/aos_soa_scalar 10000000 5
+particles=10000000, AoS=280 MB, SoA hot arrays=240 MB
+AoS runs, ms: 6.72 6.52 6.77 6.93 6.62 | median 6.72 | min 6.52
+SoA runs, ms: 8.12 8.11 8.21 8.14 8.08 | median 8.12 | min 8.08
+speedup SoA vs AoS (median) = 0.83
+AoS and SoA results are identical
