@@ -1,0 +1,60 @@
+g++ (GCC) 14.4.0
+Linux aarch64
+
+=== Stage 1. Mark-and-Sweep ===
+heap before: A B C D E X Y Z
+heap after:  A B C D E
+A unrooted:  E
+[ok] cycles, shared objects, null references
+[ok] chain of 1000000 objects without recursion
+[ok] 500 random graphs: survivors == reachable
+MARK-AND-SWEEP: ALL TESTS PASSED
+
+=== Stage 2. Copying GC (Cheney) ===
+before: used=176 bytes, objects: 1 100 2 3 4
+after:  used=144 bytes, objects: 1 2 4 3
+[ok] cycles, shared objects, forwarding pointers, bump allocation
+[ok] 10000 temporary objects fit into a 1024-byte space
+expected error: allocation failed: from-space is full of live objects
+expected error: collection failed: survivors do not fit into to-space
+[ok] capacity checks
+[ok] 500 random graphs are isomorphic after copying
+COPYING GC: ALL TESTS PASSED
+
+=== Stage 3. Generational GC ===
+promotion, N = 2:
+  allocate 1 (root), 99 (garbage)      young={1 99}   old={}       remembered={}
+  minor GC                             young={1}      old={}       remembered={}
+  allocate 2, write 1 -> 2             young={1 2}    old={}       remembered={}
+  minor GC: 1 promoted, 2 is young     young={2}      old={1}      remembered={1}
+  minor GC: 2 promoted                 young={}       old={1 2}    remembered={}
+[ok] promotion keeps references to younger objects
+write barrier:
+  1 is old                             young={}       old={1}      remembered={}
+  write 1 -> 2 twice                   young={2}      old={1}      remembered={1}
+  minor GC: 2 lives via 1              young={2}      old={1}      remembered={1}
+  references cleared, minor GC         young={}       old={1}      remembered={}
+  write 1 -> 3 WITHOUT barrier, minor  young={}       old={1}      remembered={}
+[ok] barrier keeps object 2; without it object 3 is lost
+major GC:
+  old cycle 1 <-> 2                    young={}       old={1 2}    remembered={}
+  major GC: cycle lives via young 3    young={3}      old={1 2}    remembered={}
+  3 unrooted, major GC                 young={3}      old={1 2}    remembered={}
+  minor GC frees 3                     young={}       old={1 2}    remembered={}
+  major GC frees promoted cycle        young={}       old={}       remembered={}
+  dead old 4 -> young 5, minor GC      young={5}      old={4}      remembered={4}
+  major GC frees 4                     young={5}      old={}       remembered={}
+  minor GC frees 5                     young={}       old={}       remembered={}
+[ok] promoted objects are freed, remembered set is updated
+expected error: allocation failed: both generations are full of live objects
+[ok] full old generation: promotion is deferred, live data is kept
+workload: 100000 allocations, nursery 4096 bytes, old generation 8192 bytes
+  minor GC: 1000, major GC: 11
+  copied: 2019, promoted: 1998, freed from old: 1807
+[ok] long-lived list is intact, everything is freed at the end
+[ok] 20000 random operations match the model, N = 1
+[ok] 20000 random operations match the model, N = 2
+[ok] 20000 random operations match the model, N = 3
+GENERATIONAL GC: ALL TESTS PASSED
+
+ALL CHECKS PASSED

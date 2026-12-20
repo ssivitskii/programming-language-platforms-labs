@@ -52,3 +52,6 @@ temp/
 # Laboratory 4 reproducible build artifacts
 /Lab4/taskA/build/
 /Lab4/taskB/build/
+
+# Laboratory 5 reproducible build artifacts
+/Lab5/build/
