@@ -55,3 +55,6 @@ temp/
 
 # Laboratory 5 reproducible build artifacts
 /Lab5/build/
+
+# Laboratory 6 reproducible build artifacts
+/Lab6/build/

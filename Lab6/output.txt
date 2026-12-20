@@ -1,0 +1,98 @@
++ uname -sm
+Linux x86_64
++ objdump --version | head -n 1
+GNU objdump (GNU Binutils for Debian) 2.44
++ file sus
+sus: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=13bb296b4c5377f764ebbb9fde15b813fb25e51c, for GNU/Linux 3.2.0, not stripped
++ readelf -hW sus | grep -E 'Class|Data|Type|Machine|Entry'
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x400390
++ readelf -dW sus | grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
++ strings -n 8 sus | head -n 13
+/lib64/ld-linux-x86-64.so.2
+__isoc23_scanf
+__libc_start_main
+libc.so.6
+GLIBC_2.38
+GLIBC_2.2.5
+GLIBC_2.34
+__gmon_start__
+Welcome to your first test!
+Please input the password:
+WARNING: Please input password twice
+Well done, you are a master hacker!
+Wrong password, try agian!
++ readelf -sW sus | grep -E 'main|puts|scanf'
+     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __libc_start_main@GLIBC_2.34 (2)
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND puts@GLIBC_2.2.5 (3)
+     3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __isoc23_scanf@GLIBC_2.38 (4)
+    18: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __libc_start_main@GLIBC_2.34
+    20: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND puts@GLIBC_2.2.5
+    23: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __isoc23_scanf@GLIBC_2.38
+    32: 0000000000400476    99 FUNC    GLOBAL DEFAULT    4 main
++ objdump -d -M intel --no-show-raw-insn --disassemble=main sus | sed -n '/<main>:/,/ret/p'
+0000000000400476 <main>:
+  400476:	push   rbp
+  400477:	mov    rbp,rsp
+  40047a:	sub    rsp,0x10
+  40047e:	mov    edi,0x4011d8
+  400483:	call   400370 <puts@plt>
+  400488:	mov    edi,0x4011f4
+  40048d:	call   400370 <puts@plt>
+  400492:	mov    edi,0x401210
+  400497:	call   400370 <puts@plt>
+  40049c:	lea    rax,[rbp-0x4]
+  4004a0:	mov    rsi,rax
+  4004a3:	mov    edi,0x401235
+  4004a8:	mov    eax,0x0
+  4004ad:	call   400380 <__isoc23_scanf@plt>
+  4004b2:	mov    eax,DWORD PTR [rbp-0x4]
+  4004b5:	cmp    eax,0x72abb3c9
+  4004ba:	jne    4004c8 <main+0x52>
+  4004bc:	mov    edi,0x401240
+  4004c1:	call   400370 <puts@plt>
+  4004c6:	jmp    4004d2 <main+0x5c>
+  4004c8:	mov    edi,0x401264
+  4004cd:	call   400370 <puts@plt>
+  4004d2:	mov    eax,0x0
+  4004d7:	leave
+  4004d8:	ret
++ objdump -s -j .rodata sus
+
+sus:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 4011c8 01000200 00000000 00000000 00000000  ................
+ 4011d8 57656c63 6f6d6520 746f2079 6f757220  Welcome to your 
+ 4011e8 66697273 74207465 73742100 506c6561  first test!.Plea
+ 4011f8 73652069 6e707574 20746865 20706173  se input the pas
+ 401208 73776f72 643a0000 5741524e 494e473a  sword:..WARNING:
+ 401218 20506c65 61736520 696e7075 74207061   Please input pa
+ 401228 7373776f 72642074 77696365 0025640a  ssword twice.%d.
+ 401238 00000000 00000000 57656c6c 20646f6e  ........Well don
+ 401248 652c2079 6f752061 72652061 206d6173  e, you are a mas
+ 401258 74657220 6861636b 65722100 57726f6e  ter hacker!.Wron
+ 401268 67207061 7373776f 72642c20 74727920  g password, try 
+ 401278 61676961 6e2100                      agian!.         
++ printf '%d\n' 0x72abb3c9
+1923855305
++ install -m 755 sus build/sus
++ echo 1923855305 | ./build/sus
+Welcome to your first test!
+Please input the password:
+WARNING: Please input password twice
+Well done, you are a master hacker!
+input=[1923855305] -> Well done, you are a master hacker!
+input=[1923855304] -> Wrong password, try agian!
+input=[1923855306] -> Wrong password, try agian!
+input=[0x72abb3c9] -> Wrong password, try agian!
+input=[password] -> Wrong password, try agian!
+input=[1923855305abc] -> Well done, you are a master hacker!
+input=[-2371111991] -> Well done, you are a master hacker!
+input=[6218822601] -> Well done, you are a master hacker!
+870ec5912a7c2c168a842b13f528a9901b130537e2d1deb83ed26f0280b4e6cf  sus
+ALL CHECKS PASSED
